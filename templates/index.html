@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Waste Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f9f4;
+    color: #26382b;
+    line-height: 1.6;
+}
+
+/* HEADER */
+
+header {
+    background: #145c38;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+nav a:hover {
+    color: #b9f6ca;
+}
+
+/* PAGE NAVIGATION */
+
+.page {
+    display: none;
+    min-height: 75vh;
+    padding: 55px 7%;
+    text-align: center;
+}
+
+.page.active {
+    display: block;
+}
+
+/* HOME */
+
+#home {
+    background: linear-gradient(120deg, #145c38, #45a56b);
+    color: white;
+    min-height: 80vh;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#home.active {
+    display: flex;
+}
+
+#home h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+#home p {
+    max-width: 650px;
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+/* COMMON */
+
+.section-title {
+    color: #176b42;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.intro {
+    max-width: 750px;
+    margin: 0 auto 30px;
+    color: #53645a;
+}
+
+.btn {
+    background: #176b42;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+    display: inline-block;
+    margin: 5px;
+}
+
+.btn:hover {
+    background: #104b2e;
+}
+
+#home .btn {
+    background: white;
+    color: #145c38;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.emoji {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    color: #176b42;
+    margin-bottom: 10px;
+}
+
+.about-page {
+    background: #e7f4e9;
+}
+
+/* WASTE DETECTION */
+
+#detection {
+    background: #e8f4e9;
+}
+
+.upload-box {
+    background: white;
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.upload-box h3 {
+    color: #176b42;
+    margin-bottom: 15px;
+}
+
+input[type="file"] {
+    margin: 20px 0;
+    max-width: 100%;
+}
+
+video {
+    width: 100%;
+    max-width: 400px;
+    margin: 15px auto;
+    border-radius: 12px;
+    background: #222;
+}
+
+#captureButton,
+#stopCamera {
+    display: none;
+}
+
+/* RESULT */
+
+.result {
+    background: white;
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    text-align: left;
+}
+
+.result h2 {
+    color: #176b42;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.result h3 {
+    color: #176b42;
+    margin: 18px 0 8px;
+}
+
+.result img {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    margin: 15px auto;
+    border-radius: 10px;
+}
+
+.result ul {
+    padding-left: 22px;
+}
+
+.error {
+    color: #b42318;
+    margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #145c38;
+    color: white;
+    text-align: center;
+    padding: 22px;
+}
+
+/* MOBILE */
+
+@media(max-width: 650px) {
+
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    #home h1 {
+        font-size: 30px;
+    }
+
+    .page {
+        padding: 40px 5%;
+    }
+}
+</style>
+</head>
+
+<body data-category="{{ category|default('') }}"></body>
+
+<!-- HEADER AND MENU -->
+
+<header>
+
+    <h2>🌱 Smart Waste Management</h2>
+
+    <nav>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('about')">About</a>
+        <a onclick="showPage('reduce')">Reduce</a>
+        <a onclick="showPage('reuse')">Reuse</a>
+        <a onclick="showPage('recycle')">Recycle</a>
+        <a onclick="showPage('detection')">Waste Detection</a>
+    </nav>
+
+</header>
+
+
+<!-- HOME PAGE -->
+
+<section id="home" class="page active">
+
+    <h1>Smart Waste Management</h1>
+
+    <p>
+        A smarter way to identify, reduce, reuse and recycle waste.
+        Let's create a cleaner and greener environment together.
+    </p>
+
+    <button class="btn" onclick="showPage('detection')">
+        Detect Your Waste
+    </button>
+
+</section>
+
+
+<!-- ABOUT PAGE -->
+
+<section id="about" class="page about-page">
+
+    <h2 class="section-title">About Our Project</h2>
+
+    <p class="intro">
+        Smart Waste Management Using Image Processing is a project
+        that uses artificial intelligence and image processing
+        techniques to identify different types of waste.
+
+        It helps users understand proper disposal, recycling
+        and reuse possibilities.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">🤖</div>
+            <h3>AI Detection</h3>
+            <p>Identifies waste categories using image classification.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">♻️</div>
+            <h3>Recycling</h3>
+            <p>Provides information about recycling waste materials.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🌍</div>
+            <h3>Environment</h3>
+            <p>Encourages responsible waste management practices.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- REDUCE PAGE -->
+
+<section id="reduce" class="page">
+
+    <h2 class="section-title">🌱 Reduce Waste</h2>
+
+    <p class="intro">
+        Reduce means decreasing the amount of waste we produce.
+        Avoid unnecessary materials and protect our environment.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">🛍️</div>
+            <h3>Use Cloth Bags</h3>
+            <p>Use reusable cloth bags instead of plastic bags.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🚰</div>
+            <h3>Save Water</h3>
+            <p>Close taps properly and avoid wasting water.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">⚡</div>
+            <h3>Save Electricity</h3>
+            <p>Switch off lights and fans when not needed.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🥤</div>
+            <h3>Avoid Single-use Plastic</h3>
+            <p>Choose reusable bottles and containers.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- REUSE PAGE -->
+
+<section id="reuse" class="page about-page">
+
+    <h2 class="section-title">🔄 Reuse Waste</h2>
+
+    <p class="intro">
+        Reuse means using old items again for the same
+        or different purposes instead of throwing them away.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">🪴</div>
+            <h3>Plastic Bottles</h3>
+            <p>Convert empty plastic bottles into plant pots.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🫙</div>
+            <h3>Glass Jars</h3>
+            <p>Use old glass jars for storing kitchen items.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">📦</div>
+            <h3>Cardboard Boxes</h3>
+            <p>Make storage boxes and useful craft items.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">👕</div>
+            <h3>Old Clothes</h3>
+            <p>Convert old clothes into cleaning cloths or bags.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RECYCLE PAGE -->
+
+<section id="recycle" class="page">
+
+    <h2 class="section-title">♻️ Recycle Waste</h2>
+
+    <p class="intro">
+        Recycling means processing waste materials into new products.
+        It helps conserve natural resources.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">📄</div>
+            <h3>Paper Recycling</h3>
+            <p>Used paper can be processed into recycled paper products.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🥤</div>
+            <h3>Plastic Recycling</h3>
+            <p>Suitable plastic waste can be processed into new products.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🥫</div>
+            <h3>Metal Recycling</h3>
+            <p>Metal waste can be processed into new metal products.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🍾</div>
+            <h3>Glass Recycling</h3>
+            <p>Glass can be processed to manufacture new glass items.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🍂</div>
+            <h3>Organic Waste</h3>
+            <p>Food and garden waste can be converted into compost.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- WASTE DETECTION PAGE -->
+
+<section id="detection" class="page">
+
+    <h2 class="section-title">🤖 Waste Detection</h2>
+
+    <p class="intro">
+        Upload an image or capture a photo using your camera.
+        Our AI system will identify the waste category.
+    </p>
+
+    <div class="upload-box">
+
+        <form id="wasteForm"
+              action="/predict"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <h3>📁 Upload Waste Image</h3>
+
+            <input
+                type="file"
+                id="imageInput"
+                name="image"
+                accept="image/*"
+                required
+            >
+
+            <br>
+
+            <button type="button" class="btn" id="startCamera">
+                📸 Open Camera
+            </button>
+
+            <video
+                id="cameraPreview"
+                autoplay
+                playsinline
+                style="display:none;">
+            </video>
+
+            <br>
+
+            <button type="button" class="btn" id="captureButton">
+                Capture Photo
+            </button>
+
+            <button type="button" class="btn" id="stopCamera">
+                Stop Camera
+            </button>
+
+            <canvas id="captureCanvas" hidden></canvas>
+
+            <p id="cameraMessage"></p>
+
+            <br>
+
+            <button type="submit" class="btn">
+                Detect Waste
+            </button>
+
+        </form>
+
+        {% if message %}
+            <p class="error">{{ message }}</p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- DETECTION RESULT -->
+
+    {% if category %}
+
+    <div class="result">
+
+        <h2>🌱 Detection Result</h2>
+
+        {% if uploaded_image %}
+            <img src="{{ uploaded_image }}" alt="Uploaded waste image">
+        {% endif %}
+
+        <h3>Category: {{ category }}</h3>
+
+        {% if confidence is defined %}
+            <p><strong>Confidence:</strong> {{ confidence }}%</p>
+        {% endif %}
+
+        {% if description %}
+            <h3>📝 Description</h3>
+            <p>{{ description }}</p>
+        {% endif %}
+
+        {% if disposal %}
+            <h3>🗑️ Disposal Instructions</h3>
+            <p>{{ disposal }}</p>
+        {% endif %}
+
+        {% if recycling %}
+            <h3>♻️ Recycling Possibilities</h3>
+            <p>{{ recycling }}</p>
+        {% endif %}
+
+        {% if reuse %}
+            <h3>🔄 Reuse Ideas</h3>
+            <p>{{ reuse }}</p>
+        {% endif %}
+
+        {% if products %}
+            <h3>💡 Useful Product Suggestions</h3>
+            <p>{{ products }}</p>
+        {% endif %}
+
+        <br>
+
+        <button class="btn" onclick="showPage('detection')">
+            Detect Another Image
+        </button>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>🌍 Smart Waste Management Using Image Processing</p>
+    <p>Reduce • Reuse • Recycle</p>
+    <p>Creating a Cleaner and Greener Future</p>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// PAGE NAVIGATION
+
+function showPage(pageId) {
+
+    document.querySelectorAll('.page').forEach(function(page) {
+        page.classList.remove('active');
+    });
+
+    document.getElementById(pageId).classList.add('active');
+
+    window.scrollTo(0, 0);
+}
+
+
+// CAMERA ACCESS
+
+const startCamera = document.getElementById("startCamera");
+const captureButton = document.getElementById("captureButton");
+const stopCamera = document.getElementById("stopCamera");
+
+const cameraPreview = document.getElementById("cameraPreview");
+const captureCanvas = document.getElementById("captureCanvas");
+
+const imageInput = document.getElementById("imageInput");
+const cameraMessage = document.getElementById("cameraMessage");
+
+let cameraStream = null;
+
+
+// OPEN CAMERA
+
+startCamera.addEventListener("click", async function() {
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraMessage.textContent = "Camera is not supported in this browser.";
+        return;
+    }
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+        });
+
+        cameraPreview.srcObject = cameraStream;
+
+        cameraPreview.style.display = "block";
+        captureButton.style.display = "inline-block";
+        stopCamera.style.display = "inline-block";
+
+        cameraMessage.textContent = "Camera is ready. Capture your waste image.";
+
+    } catch (error) {
+
+        cameraMessage.textContent =
+            "Camera access failed. Please allow camera permission.";
+
+    }
+
+});
+
+
+// CAPTURE PHOTO
+
+captureButton.addEventListener("click", function() {
+
+    if (!cameraPreview.videoWidth) {
+        cameraMessage.textContent = "Camera is not ready yet.";
+        return;
+    }
+
+    captureCanvas.width = cameraPreview.videoWidth;
+    captureCanvas.height = cameraPreview.videoHeight;
+
+    const context = captureCanvas.getContext("2d");
+
+    context.drawImage(
+        cameraPreview,
+        0,
+        0,
+        captureCanvas.width,
+        captureCanvas.height
+    );
+
+    captureCanvas.toBlob(function(blob) {
+
+        if (!blob) {
+            cameraMessage.textContent = "Photo capture failed.";
+            return;
+        }
+
+        const file = new File(
+            [blob],
+            "camera-waste.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(file);
+
+        imageInput.files = dataTransfer.files;
+
+        cameraMessage.textContent = "Photo captured successfully! Now click Detect Waste.";
+
+        stopCameraStream();
+
+    }, "image/jpeg");
+
+});
+
+
+// STOP CAMERA
+
+function stopCameraStream() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(function(track) {
+            track.stop();
+        });
+
+        cameraStream = null;
+    }
+
+    cameraPreview.srcObject = null;
+    cameraPreview.style.display = "none";
+
+    captureButton.style.display = "none";
+    stopCamera.style.display = "none";
+}
+
+
+stopCamera.addEventListener("click", function() {
+
+    stopCameraStream();
+
+    cameraMessage.textContent = "Camera stopped.";
+
+});
+
+
+// SHOW DETECTION PAGE AFTER PREDICTION
+// SHOW DETECTION PAGE AFTER PREDICTION
+const category = document.body.dataset.category;
+
+if (category) {
+    showPage('detection');
+} else {
+    showPage('home');
+}
+
+</script>
+
+</body>
+</html>
